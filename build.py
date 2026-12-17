@@ -540,6 +540,15 @@ def build_static_page(d: Doc) -> str:
     )
 
 
+def build_404() -> str:
+    body = """<article class="page">
+    <h1 class="page-title">페이지를 찾을 수 없습니다</h1>
+    <p class="page-lead">주소가 바뀌었거나 글을 내렸을 수 있습니다. 아래에서 다시 찾아보세요.</p>
+    <p><a href="/">홈으로 가기</a> · <a href="/tags/">태그로 찾기</a> · <a href="/about/">소개</a> · <a href="/contact/">문의</a></p>
+  </article>"""
+    return page_wrap("페이지를 찾을 수 없습니다 — " + SITE["title"], "요청하신 페이지를 찾을 수 없습니다.", url("404.html"), body, "")
+
+
 def build_feed(posts: list[Doc]) -> str:
     now = datetime.now(KST).strftime("%a, %d %b %Y %H:%M:%S +0900")
     items = []
@@ -650,6 +659,7 @@ def main() -> int:
         write(f"tags/{t}", build_tag(t, [p for p in posts if t in p.tags]))
 
     write_raw("feed.xml", build_feed(posts))
+    write_raw("404.html", build_404())
     write_raw("sitemap.xml", build_sitemap(posts, pages, tags))
     write_raw(
         "robots.txt",
