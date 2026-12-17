@@ -64,12 +64,16 @@ def _join(parts) -> tuple[str, bool]:
 def url(*parts: str) -> str:
     """사이트 절대 URL. 한글 경로는 퍼센트 인코딩한다."""
     path, is_file = _join(parts)
+    if path == "/":
+        return SITE["url"] + "/"
     out = SITE["url"] + quote(path, safe="/")
     return out if is_file else out + "/"
 
 
 def rel_url(*parts: str) -> str:
     path, is_file = _join(parts)
+    if path == "/":
+        return "/"
     out = quote(path, safe="/")
     return out if is_file else out + "/"
 
