@@ -222,7 +222,7 @@ class Doc:
     @property
     def html_path(self) -> str:
         if not self.slug:
-            self.slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", self.name)
+            self.slug = self.name
         return "posts/" + self.slug
 
     @property
