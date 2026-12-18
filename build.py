@@ -34,7 +34,7 @@ PAGES_DIR = os.path.join(ROOT, "_pages")
 SITE = {
     "title": "청운회 살림노트",
     "short": "청운회 살림노트",
-    "author": "청운(김성길)",
+    "author": "청운",
     "url": "https://sgkim8100.github.io",
     "lang": "ko",
     "description": (
