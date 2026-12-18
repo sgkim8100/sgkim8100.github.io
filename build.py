@@ -46,6 +46,9 @@ SITE = {
 PER_PAGE = 10
 KST = timezone(timedelta(hours=9))
 
+# build.py가 만들지 않고 저장소에 직접 두는 독립 페이지 (sitemap에만 추가)
+EXTRA_PAGES = [("yearend", "2026-12-18")]
+
 
 # ---------------------------------------------------------------- utilities
 def esc(t: str) -> str:
@@ -410,7 +413,16 @@ def build_index(posts: list[Doc], pg: int) -> str:
         if pg < total_pages:
             bits.append(f'<a class="pg" href="{rel_url("page", str(pg + 1))}">다음 글 →</a>')
         pager = f'<nav class="pager" aria-label="글 목록 쪽 넘기기">{"".join(bits)}</nav>'
-    body = f"{lead}\n  <div class=\"cards\">\n{cards}\n  </div>\n  {pager}"
+    promo = ""
+    if pg == 1:
+        promo = """  <aside class="promo" aria-label="공유용 모음 페이지">
+    <p class="promo-kicker">공유용 모음 페이지</p>
+    <a href="/yearend/">
+      <strong>연말 홈데코 5종 모음 — 크리스마스 트리·무드등·줄조명</strong>
+      <span>가격과 쿠팡 링크를 한 페이지에 모았습니다. 밴드·카카오스토리·문자에 붙여 넣어 공유하기 좋은 페이지 →</span>
+    </a>
+  </aside>"""
+    body = f"{lead}\n{promo}\n  <div class=\"cards\">\n{cards}\n  </div>\n  {pager}"
     extra = ""
     if pg == 1:
         ld = {
@@ -590,6 +602,7 @@ def build_sitemap(posts: list[Doc], pages: list[Doc], tags: list[str]) -> str:
     entries += [(url("tags"), date.today())]
     entries += [(url("tags", t), max([p.date for p in posts if t in p.tags], default=date.today())) for t in tags]
     entries += [(url(d.slug), date.today()) for d in pages]
+    entries += [(url(path), parse_date(d)) for path, d in EXTRA_PAGES]
     total = max(1, -(-len(posts) // PER_PAGE))
     entries += [(url("page", str(n)), date.today()) for n in range(2, total + 1)]
     urls = "\n".join(

@@ -81,6 +81,11 @@ disclosure: 이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 
 `_pages/` 에 있습니다. `about`(소개) · `contact`(문의) · `privacy`(개인정보처리방침).
 파일을 추가하면 `/파일이름/` 주소로 페이지가 생기고, `order` 값이 작을수록 앞에 옵니다.
 
+## 공유용 독립 페이지
+
+`yearend/index.html` 은 build.py가 만들지 않고 저장소에 직접 두는 독립 페이지입니다(인라인 CSS, 외부 라이브러리 없음). 주소는 `/yearend/`.
+홈 목록의 안내 상자와 `sitemap.xml`의 주소는 `build.py`의 `EXTRA_PAGES`와 첫 쪽 프로모션 상자에서 나옵니다.
+
 ## 폴더 구조
 
 ```
@@ -88,6 +93,7 @@ _posts/            글 원본 (여기에 파일 하나 = 글 하나)
 _pages/            고정 페이지
 assets/style.css   스타일
 assets/images/     썸네일·기본 이미지
+yearend/           공유용 독립 페이지 (연말 홈데코 5종 모음, 인라인 CSS)
 build.py           사이트 생성기 (출력: index.html, posts/, tags/, feed.xml, sitemap.xml, robots.txt)
 tools/txt2post.py  발행용 txt → 글 파일 변환기
 ```
