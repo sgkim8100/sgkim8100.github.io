@@ -7,7 +7,8 @@ WordPress 글 본문 HTML과 제목/태그를 뽑아낸다.
 형식 규칙
 - 첫 줄이 "이 게시물은 쿠팡 파트너스 ..." 이면 맨 위 공개 문구(작은 글씨)로 넣는다.
 - 그 다음 첫 줄이 제목.
-- "숫자. 제목" 줄은 <h2>.
+- "숫자. 제목" 줄은 <h2>. 단, 바로 다음 줄(빈 줄 없이)에 설명이 이어지면
+  번호 매긴 상품 목록(<ol>)으로 보고 설명을 같은 항목에 붙인다.
 - "· " 로 시작하는 줄은 <ul> 목록.
 - "1) " 처럼 숫자+괄호로 시작하는 줄은 <ol> 목록.
 - 목록 줄 바로 다음 줄이 URL 하나뿐이면 그 목록 항목을 링크로 만든다
@@ -121,6 +122,61 @@ def build(lines, allow_markers=False):
 
         if not line:
             i += 1
+            continue
+
+        # "1. 상품명" 줄 바로 다음 줄(빈 줄 없이)에 설명이 이어지면 번호 목록으로 본다.
+        # (기존 형식의 "1. 소제목"은 다음 줄이 빈 줄이므로 그대로 <h2>로 남는다.)
+        NITEM_RE = re.compile(r"^\d+\.\s")
+        if (
+            NITEM_RE.match(line)
+            and i + 1 < m
+            and body_lines[i + 1].strip()
+            and not NITEM_RE.match(body_lines[i + 1].strip())
+        ):
+            items = []
+            while i < m and NITEM_RE.match(body_lines[i].strip()):
+                text = NITEM_RE.sub("", body_lines[i].strip(), count=1).strip()
+                link = None
+                extras = []
+                i += 1
+                while (
+                    i < m
+                    and body_lines[i].strip()
+                    and not NITEM_RE.match(body_lines[i].strip())
+                    and not URL_RE.match(body_lines[i].strip())
+                ):
+                    extras.append(body_lines[i].strip())
+                    i += 1
+                if i < m and URL_RE.match(body_lines[i].strip()):
+                    link = body_lines[i].strip()
+                    i += 1
+                items.append((text, link, extras))
+                j = i
+                while j < m and not body_lines[j].strip():
+                    j += 1
+                if (
+                    j < m
+                    and NITEM_RE.match(body_lines[j].strip())
+                    and j + 1 < m
+                    and body_lines[j + 1].strip()
+                    and not NITEM_RE.match(body_lines[j + 1].strip())
+                ):
+                    i = j
+                else:
+                    break
+            out.append("<ol>")
+            for text, link, extras in items:
+                if link:
+                    inner = (
+                        f'<a href="{html.escape(link)}" target="_blank" '
+                        f'rel="sponsored nofollow noopener">{esc(text)}</a>'
+                    )
+                else:
+                    inner = esc(text)
+                if extras:
+                    inner += "".join("<br />" + esc(x) for x in extras)
+                out.append(f"<li>{inner}</li>")
+            out.append("</ol>")
             continue
 
         if H2_RE.match(line) or line in SECTION_WORDS:
