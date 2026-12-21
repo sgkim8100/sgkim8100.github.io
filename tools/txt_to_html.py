@@ -9,7 +9,9 @@ WordPress 글 본문 HTML과 제목/태그를 뽑아낸다.
 - 그 다음 첫 줄이 제목.
 - "숫자. 제목" 줄은 <h2>. 단, 바로 다음 줄(빈 줄 없이)에 설명이 이어지면
   번호 매긴 상품 목록(<ol>)으로 보고 설명을 같은 항목에 붙인다.
-- "· " 로 시작하는 줄은 <ul> 목록.
+- "· " 또는 "- " 로 시작하는 줄은 <ul> 목록.
+  두 칸 들여쓴 후속 줄은 <br />로 이어 붙이고, 바로 다음 줄이 URL이면 링크로,
+  " — " 앞부분을 링크 문구로 쓴다.
 - "1) " 처럼 숫자+괄호로 시작하는 줄은 <ol> 목록.
 - 목록 줄 바로 다음 줄이 URL 하나뿐이면 그 목록 항목을 링크로 만든다
   (링크 문구 = " — " 앞부분).
@@ -30,6 +32,7 @@ import re
 import sys
 
 URL_RE = re.compile(r"^https?://\S+$")
+BULLET_PREFIXES = ("· ", "- ")
 H2_RE = re.compile(r"^(\d+\.\s|##\s)")
 # 
 OL_RE = re.compile(r"^\d+\)\s")
@@ -184,7 +187,7 @@ def build(lines, allow_markers=False):
             i += 1
             continue
 
-        if line.startswith("· "):
+        if line.startswith(BULLET_PREFIXES):
             items = []
             while i < m:
                 cur = body_lines[i].strip()
@@ -193,11 +196,11 @@ def build(lines, allow_markers=False):
                     j = i + 1
                     while j < m and not body_lines[j].strip():
                         j += 1
-                    if j < m and body_lines[j].strip().startswith("· "):
+                    if j < m and body_lines[j].strip().startswith(BULLET_PREFIXES):
                         i = j
                         continue
                     break
-                if not cur.startswith("· "):
+                if not cur.startswith(BULLET_PREFIXES):
                     break
                 text = cur[2:].strip()
                 link = None
@@ -207,7 +210,7 @@ def build(lines, allow_markers=False):
                 while (
                     i < m
                     and body_lines[i].startswith("  ")
-                    and not body_lines[i].strip().startswith("· ")
+                    and not body_lines[i].strip().startswith(BULLET_PREFIXES)
                     and not URL_RE.match(body_lines[i].strip())
                 ):
                     extras.append(body_lines[i].strip())
@@ -294,7 +297,7 @@ def build(lines, allow_markers=False):
                 not nxt
                 or H2_RE.match(nxt)
                 or nxt in SECTION_WORDS
-                or nxt.startswith("· ")
+                or nxt.startswith(BULLET_PREFIXES)
                 or OL_RE.match(nxt)
                 or URL_RE.match(nxt)
             ):
